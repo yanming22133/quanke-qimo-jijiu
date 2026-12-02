@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "student": "示例",
+    "today": "2026-12-01",
+    "daily_hours": 7.5,
+    "weekend_hours": 9.0,
+    "buffer": 0.9,
+    "blocks": ["上午", "下午", "晚上"]
+  },
+  "exams": [
+    {
+      "id": "course_a",
+      "name": "课程 A",
+      "date": "2026-12-05",
+      "start": "10:30",
+      "duration_min": 120,
+      "room": "A区-A101",
+      "credits": 3,
+      "status": "packet_ready",
+      "packet_dir": "课程A/06_复习",
+      "mocks": 5,
+      "est_hours": 14,
+      "priority": 1.15,
+      "notes": "已有 5 套卷；重点第 5 章。"
+    },
+    {
+      "id": "course_b",
+      "name": "课程 B",
+      "date": "2026-12-14",
+      "start": "18:30",
+      "duration_min": 120,
+      "room": "A区-A102",
+      "credits": 3,
+      "status": "partial",
+      "packet_dir": "",
+      "mocks": 0,
+      "est_hours": 18,
+      "priority": 1.0,
+      "topics": [
+        {"name": "第1章 基础", "weight": 3, "level": "yellow", "hours": 3},
+        {"name": "第2章 核心模型", "weight": 5, "level": "red", "hours": 7},
+        {"name": "第3章 应用", "weight": 4, "level": "yellow", "hours": 5}
+      ],
+      "notes": "缺 2 套模拟卷，先补核心章。"
+    },
+    {
+      "id": "course_c",
+      "name": "课程 C",
+      "date": "2026-12-24",
+      "start": "16:30",
+      "duration_min": 120,
+      "room": "D区-D101",
+      "credits": 2,
+      "status": "none",
+      "packet_dir": "",
+      "mocks": 0,
+      "est_hours": 20,
+      "priority": 1.0,
+      "notes": "只有课件；先出速通包。"
+    }
+  ]
+}

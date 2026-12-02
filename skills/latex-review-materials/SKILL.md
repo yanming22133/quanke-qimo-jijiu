@@ -1,11 +1,22 @@
 ---
 name: latex-review-materials
-description: Use when generating Chinese LaTeX review materials (PDF/DOCX) or an interactive offline Markdown-driven HTML review website from any course content (PDFs, PPTs, DOCX, lecture recordings), or planning the final days before an exam. Extracts the real exam format, scope and emphasis first, then builds chapter summaries, exercises, 3-5 mock papers with separate answer files, scoring rubrics, answer space for writing, six big-question types, and optional interactive static review websites (parallel tabs, star-rated考点 filtering, offline Mermaid flowcharts, per-question Q&A toggles, cloze-blur 默写模式, and original courseware preview). Includes countdown study-plan generation and per-type playbooks for STEM, humanities, ideology/politics, management, law and medicine.
+description: Use when generating Chinese LaTeX review materials (PDF/DOCX) or an interactive offline Markdown-driven HTML review website from any course content (PDFs, PPTs, DOCX, lecture recordings), or planning the final days before an exam. Extracts the real exam format, scope and emphasis first, then builds chapter summaries, exercises, 3-5 mock papers with separate answer files, scoring rubrics, answer space for writing, six big-question types, and optional interactive static review websites (parallel tabs, star-rated考点 filtering, offline Mermaid flowcharts, per-question Q&A toggles, cloze-blur 默写模式, and original courseware preview). Also the multi-course exam command center: given 2+ exams with uneven dates, missing packets and limited hours, it builds a master exam calendar, a day-by-day cross-course schedule with D-1 review-only and back-to-back deadlines, a daily dashboard, and a per-course material production queue; it can audit existing packets and add only what is missing. Ships a reusable Electron desktop exam widget with countdown, today's chapter-level blocks, week view, manual per-date schedule editing and auto-start. Includes countdown study-plan generation and per-type playbooks for STEM, humanities, ideology/politics, management, law and medicine.
 ---
 
 # LaTeX Chinese Review Materials Generator (Universal)
 
 > One-click: any course materials → 6--15 PDFs (summary, exercises, 3--5 exams + answers, optional formula card / study plan / error notebook).
+
+## Modes (route first)
+
+| Mode | Use when | Main output |
+|---|---|---|
+| **A. 单科资料** | 1 门课，需要知识点 / 练习 / 模拟卷 | 6–15 个 PDF + `00_说明.md` |
+| **B. 复盘补弱** | 有答卷、错题或明确薄弱点 | 复盘报告 + 补弱卷 + 错题本 |
+| **C. 多科总控** | 2 门以上考试、日期不均、资料不齐 | `00_总控/` 六件套 + 每科资料队列 |
+| **D. 资料审计** | 已有复习包，想知道缺什么、补什么 | 审计表 + 增量补充，不重做整包 |
+
+**Mode C is the default when the user says “还有好几门 / 期末周 / 帮我排全科 / 这些考试怎么办”.** It runs first; per-course Mode A/B packets are generated only for courses that need them.
 
 ## Output Files
 
@@ -60,6 +71,8 @@ Each exam uses the format extracted in Step 0. Fallback only if nothing is known
 
 - User asks to generate "复习资料", "考点总结", "模拟卷", "练习题", or "复习网站 / 学习资料网站"
 - User asks "还有 N 天考试，怎么排复习计划" / gives an exam date and daily hours
+- User gives **2+ exam dates** ("我有 7 门考试", "期末周怎么排", "全科复习规划") → Mode C first
+- User has existing packets and asks "看看还缺什么 / 补充一下" → Mode D
 - User uploads a finished paper / wrong questions / names a weak topic and wants targeted practice ("复盘", "错题", "补弱")
 - User provides course materials (PDF/PPT/DOCX) and wants PDF, DOCX, or interactive offline HTML website output
 - Any course type, any language mix (Chinese, English, bilingual)
@@ -582,6 +595,155 @@ If compilation fails:
 2. Common fixes: missing `\usepackage[normalem]{ulem}` → add to preamble; enumerate mismatch → remove stray `\end{enumerate}`; undefined command → add `\DeclareMathOperator` or `\newcommand`
 3. Fix with Edit, re-run Step 5, re-compile
 4. If a background agent is still writing, stop it first, then fix
+
+---
+
+## Mode C: Multi-exam command center (多科总控)
+
+Use when there are **2+ exams**. Do not start by writing subject summaries; first build the calendar and the constraint model.
+
+### C1. One-batch intake
+
+Ask for (or extract from screenshots/notices) only what blocks scheduling:
+
+1. 每门课的 **考试日期、开考时间、时长、地点**。
+2. 每天**真实可用小时**（工作日 / 周末分开），以及是否有课/实习/通勤。
+3. 每门课现在有什么：`无课件 / 有课件无复习包 / 有复习包 / 有往年题`。
+4. 目标档位：及格 / 中上 / 冲高分；有没有“必须保”的课。
+5. 已知题型/范围/命题依据（没有就标“待确认”，不要猜）。
+
+If the user says “你看着办”, use: 工作日 6.5h、周末 8h、buffer 0.9、及格以上、按考试顺序 prioritization. Print these assumptions on the first page.
+
+### C2. Inventory, then classify every course
+
+For each course, scan the folder and assign one status:
+
+| Status | Test | Consequence |
+|---|---|---|
+| `packet_ready` | `06_复习/` 有知识点 + 练习 + ≥3 套卷 + 答案 | 不重做，只审计/补缺 |
+| `partial` | 有课件/笔记，但缺知识点汇总或模拟卷 | 补 1 个知识点 + 2–3 套卷 |
+| `none` | 只有课件，或课件也不全 | 先产“速通包”，再学 |
+
+Write the result into `00_总控/exams.json`. Use `est_hours` from topic estimates, not page count. If unknown, use 14 / 20 / 24 by status.
+
+**Always add `topics` for each course** (`name` + `hours` + `level`). The planner consumes them in order and labels every block with the actual chapter (“精读：第5章 业务层战略”), not a generic “核心章”. 8–15 topics per course; D-1 stays generic. **Topics must be in study order (Chapter 1 first), not priority order**; use `level: red` for emphasis instead of moving a chapter to the front.
+
+### C3. Run the planner
+
+```bash
+python references/make_multi_plan.py \
+  --input 00_总控/exams.json \
+  --out 00_总控
+```
+
+Outputs:
+
+| File | Use |
+|---|---|
+| `考试日历.md` | 倒计时、地点、资料状态、工作量；贴墙 |
+| `复习总计划.md` | 逐日三块 + 总览 + 风险；主计划 |
+| `今日看板.md` | 每天只看这一页 |
+| `复习总计划.tex` | 横版 A4 打印（可选编译） |
+| `exam_schedule.ics` | 导入手机日历 |
+| `plan.json` | 机器可读，供重排/复盘 |
+
+**Read the warnings before accepting the plan.** If any course says “排不完”, do one of these — in this order:
+1. 降该科 `est_hours`（砍非重点章）;
+2. 降目标档位（冲高分 → 中上）;
+3. 提高每天小时（只能小幅，且要用户确认）;
+4. 删掉一套模拟卷（最后才做）。
+
+Never silently accept a plan with a shortfall.
+
+### C4. Material production queue
+
+Generate packets in **exam order**, not subject order:
+
+| Priority | Condition | Packet depth |
+|---|---|---|
+| P0 | ≤7 天且 `none` | 速通包：知识点 + 2 套卷 + 答案 + 速查卡 |
+| P1 | ≤14 天且 `none/partial` | 完整包：知识点 + 练习 + 3 套卷 + 答案 |
+| P2 | ≤21 天 | 知识点 + 1 套诊断卷；考前 7 天再补 2 套 |
+| P3 | >21 天 | 只盘点，不生成，避免过期 |
+
+Packet generation is **background work**, not a study block. Use Mode A for each `none` course; use Mode D for `packet_ready` courses. Keep a `00_总控/资料生产队列.md` with `[ ]/[x]` per course and the packet path.
+
+### C5. Daily operation
+
+- Morning: only `今日看板.md`; three blocks, in order.
+- Evening: tick completed blocks; if <50% done, move the unfinished block to the next day's “机动” slot — never delete a D-1.
+- Replan triggers: mock score below target, teacher adds scope, two consecutive zero days, or actual hours change by >20%. Edit `exams.json`, rerun, diff the plan.
+- Weekly: one 30-minute “全科盘点” — which course is red, which packet is missing, which exam is next.
+
+### C6. Hard rules
+
+1. **D-1 review-only**: no new chapters after D-1; only 错题 + 速查卡 + 答题模板.
+2. **Back-to-back**: if exams are ≤1 day apart, the later course's core pass must finish before the earlier exam. Mark it in the risk section.
+3. **At most 3 blocks/day**; buffer 0.9; leave one “机动” block when possible.
+4. **One primary course per block**; no “边看 A 边刷 B”.
+5. **Packet audit before regeneration**; never overwrite a good packet.
+6. **No plan without a daily dashboard**; a 29-day table alone will not be used.
+
+### C7. Desktop widget (optional, recommended)
+
+The skill ships a reusable Electron widget in `references/exam-widget/`. It reads `plan.json`, shows the countdown + today's three blocks with chapter detail, supports check-off, week view, and **manual editing of any date**.
+
+```powershell
+python references/exam-widget/install_widget.py --project "F:\path\to\00_总控"
+```
+
+Installs Electron on first run, copies the UI/shell, writes `HKCU\...\Run\ExamWidget`, and starts it. Controls: drag topbar, click circles to check, “编辑” to change date/time/course/chapter, “恢复自动” to discard manual overrides, “重载” after regenerating `plan.json`.
+
+| File | Role |
+|---|---|
+| `plan.json` | auto schedule from `make_multi_plan.py` |
+| `custom_schedule.json` | per-date manual override, survives replanning |
+| `widget_state.json` | check state + window position |
+
+Full README: `references/exam-widget/README.md`. If the user only needs the plan, skip the widget; if they ask “每天提醒我 / 悬浮窗 / 桌面看板”, install it.
+
+Full method, anti-patterns and examples: `references/multi-exam-plan.md`.
+
+---
+
+## Mode D: Packet audit and incremental supplement (资料审计)
+
+Use when `06_复习/` already exists. Goal: find gaps, add only what is missing, never regenerate a good packet.
+
+### D1. Eight checks
+
+| # | Check | Pass standard | If fail |
+|---|---|---|---|
+| 1 | 考试情报 | 日期/题型/分值/范围/命题依据齐全 | 补 `00_说明.md` 情报表 |
+| 2 | 范围覆盖 | 每章有知识点；排除章明确标注 | 补缺失章 |
+| 3 | 题型匹配 | 模拟卷题型 = 真题题型 | 加题型专练 |
+| 4 | 答案质量 | 选择逐项解释；计算有步骤；画图有标准图 | 补答案 |
+| 5 | 难度梯度 | 基础/提高/挑战分布合理 | 加 1 套提高卷 |
+| 6 | 时效性 | 政策/数据/案例在 12 个月内 | 加“2026 更新页” |
+| 7 | 使用路径 | 先看什么、做几套、考前看什么 | 补 1 页使用说明 |
+| 8 | 考前急救 | 1 页速查卡/答题模板 | 补速查卡 |
+
+### D2. Output
+
+Write `06_复习/00_审计与补充.md`:
+
+```markdown
+# 复习包审计（YYYY-MM-DD）
+## 结论
+- 已合格：...
+- 已补：...
+- 建议但未做：...
+## 缺口表
+| 检查项 | 现状 | 动作 | 新增文件 |
+```
+
+Add supplements as **new files** (`补充_计算题专练.pdf`, `2026更新_案例.md`, `考前1页纸.pdf`), not by editing existing PDFs. If a `.tex` source exists, patch it and recompile, but keep the old PDF until the new one compiles.
+
+### D3. When to regenerate instead
+
+Regenerate only if: exam format changed completely, >50% chapters missing, or the packet is for a different course edition. Otherwise supplement.
+
+---
 
 ---
 

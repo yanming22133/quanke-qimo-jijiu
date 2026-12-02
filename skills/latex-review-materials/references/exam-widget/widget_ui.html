@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink:#2B2540;
+    --ink-soft:#4A4360;
+    --muted:#7C7590;
+    --faint:#A9A3B8;
+    --violet:#6D4AFF;
+    --violet-soft:#8B6CFF;
+    --amber:#E9A23B;
+    --green:#0E9F78;
+    --red:#D9536F;
+    --glass:rgba(255,255,255,.56);
+    --glass-strong:rgba(255,255,255,.76);
+    --stroke:rgba(255,255,255,.78);
+    --line:rgba(64,48,120,.10);
+  }
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+  html,body{margin:0;background:transparent;overflow:hidden;}
+  body{
+    width:420px;height:520px;padding:10px;
+    font-family:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+    color:var(--ink);
+  }
+  .widget{
+    position:relative;width:400px;height:500px;border-radius:26px;overflow:hidden;
+    display:flex;flex-direction:column;
+    background:
+      linear-gradient(145deg,rgba(255,255,255,.98) 0%,rgba(255,255,255,.95) 46%,rgba(255,255,255,.90) 100%);
+    border:1px solid var(--stroke);
+    box-shadow:
+      0 30px 80px rgba(58,38,120,.22),
+      0 2px 10px rgba(58,38,120,.08),
+      inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter:blur(34px) saturate(170%);
+    -webkit-backdrop-filter:blur(34px) saturate(170%);
+    animation:rise .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .aurora{position:absolute;border-radius:50%;filter:blur(46px);pointer-events:none;z-index:0;}
+  .a1{width:230px;height:230px;left:-80px;top:-90px;background:rgba(139,108,255,.24);}
+  .a2{width:200px;height:200px;right:-70px;bottom:-80px;background:rgba(233,162,59,.14);}
+  .a3{width:150px;height:150px;right:-20px;top:120px;background:rgba(120,200,255,.20);}
+  .topbar{
+    position:relative;z-index:2;height:48px;flex:0 0 48px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 14px 0 18px;cursor:grab;user-select:none;
+    -webkit-app-region:drag;
+  }
+  .topbar button,.win button{-webkit-app-region:no-drag;}
+  .topbar:active{cursor:grabbing;}
+  .brand{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--ink-soft);}
+  .brand-dot{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 0 4px rgba(109,74,255,.12);}
+  .brand-sub{font-size:8px;font-weight:600;letter-spacing:.18em;color:var(--faint);margin-left:2px;}
+  .win{display:flex;gap:2px;}
+  .win button{
+    width:28px;height:28px;border:0;border-radius:9px;background:transparent;color:#8B84A0;
+    font-size:15px;line-height:1;cursor:pointer;transition:background .16s,color .16s;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;
+  }
+  .win button:hover{background:rgba(109,74,255,.10);color:var(--violet);}
+  .win button.close:hover{background:rgba(217,83,111,.12);color:var(--red);}
+  .hero{
+    position:relative;z-index:1;display:flex;align-items:center;gap:18px;
+    padding:2px 22px 0;flex:0 0 108px;
+  }
+  .hero-left{display:flex;flex-direction:column;align-items:flex-start;min-width:128px;}
+  .days{display:flex;align-items:flex-end;gap:6px;line-height:.82;}
+  #dnum{
+    font-family:"Georgia","Times New Roman",serif;font-size:78px;font-weight:400;
+    letter-spacing:-5px;color:var(--violet);font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 18px rgba(109,74,255,.16);
+  }
+  #dunit{font-size:13px;font-weight:600;color:var(--violet-soft);margin-bottom:12px;letter-spacing:.06em;}
+  #dlabel{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.10em;margin-top:7px;}
+  .hero-divider{width:1px;height:72px;background:linear-gradient(180deg,transparent,rgba(64,48,120,.16),transparent);flex:0 0 1px;}
+  .hero-right{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+  #examName{font-size:18px;font-weight:700;letter-spacing:.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+  #examMeta{font-size:10.5px;color:var(--ink-soft);margin-top:6px;letter-spacing:.02em;}
+  #examRoom{
+    display:inline-flex;align-items:center;font-size:9px;color:var(--muted);
+    background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);
+    padding:3px 8px;border-radius:999px;margin-top:8px;max-width:220px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .today{position:relative;z-index:1;display:flex;flex-direction:column;flex:1;min-height:0;padding:0 20px;}
+  .today-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 8px;flex:0 0 auto;}
+  .today-left{display:flex;align-items:baseline;gap:9px;}
+  .today-title{font-size:11.5px;font-weight:700;letter-spacing:.03em;}
+  .today-date{font-size:9.5px;color:var(--muted);letter-spacing:.02em;}
+  .ring{position:relative;width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;}
+  .ring svg{position:absolute;inset:0;transform:rotate(-90deg);}
+  .ring circle{fill:none;stroke-width:3.4;}
+  .ring .bg{stroke:rgba(64,48,120,.10);}
+  .ring .fg{stroke:var(--violet);stroke-linecap:round;transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1);}
+  #ringText{font-size:10px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .timeline{flex:1;min-height:0;overflow-y:auto;padding-right:2px;scrollbar-width:none;}
+  .timeline::-webkit-scrollbar{display:none;}
+  .tl-row{display:flex;align-items:stretch;min-height:64px;animation:rowIn .45s cubic-bezier(.22,1,.36,1) both;}
+  .tl-row:nth-child(2){animation-delay:.04s;}
+  .tl-row:nth-child(3){animation-delay:.08s;}
+  .tl-row:nth-child(4){animation-delay:.12s;}
+  @keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tl-time{width:47px;flex:0 0 47px;padding-top:10px;text-align:right;font-variant-numeric:tabular-nums;}
+  .tl-time b{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em;}
+  .tl-time span{display:block;font-size:9px;color:var(--faint);margin-top:2px;}
+  .tl-rail{width:20px;flex:0 0 20px;display:flex;justify-content:center;position:relative;}
+  .tl-rail::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--line);}
+  .tl-row:first-child .tl-rail::before{top:16px;}
+  .tl-row:last-child .tl-rail::before{bottom:calc(100% - 20px);}
+  .dot{
+    position:relative;z-index:1;width:9px;height:9px;border-radius:50%;background:var(--violet);
+    margin-top:16px;border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 0 0 3px rgba(109,74,255,.12);cursor:pointer;transition:transform .18s,background .18s;
+  }
+  .dot:hover{transform:scale(1.28);}
+  .tl-row.done .dot{background:var(--green);box-shadow:0 0 0 3px rgba(14,159,120,.12);}
+  .tl-row.exam .dot{background:var(--red);box-shadow:0 0 0 3px rgba(217,83,111,.12);}
+  .tl-card{
+    flex:1;min-width:0;margin:0 0 9px 7px;padding:9px 10px 9px 12px;border-radius:14px;
+    background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.62);
+    box-shadow:0 2px 8px rgba(58,38,120,.04);
+    display:flex;align-items:center;gap:8px;
+    transition:background .18s,transform .18s,box-shadow .18s,border-color .18s;
+  }
+  .tl-card:hover{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.9);transform:translateY(-1px);box-shadow:0 6px 18px rgba(58,38,120,.08);}
+  .tl-main{flex:1;min-width:0;}
+  .tl-top{display:flex;align-items:center;gap:7px;}
+  .course{font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dur{
+    font-size:8.5px;font-weight:600;color:var(--muted);background:rgba(109,74,255,.07);
+    padding:2px 6px;border-radius:999px;flex:0 0 auto;
+  }
+  .task{font-size:9px;color:var(--ink-soft);margin-top:3px;white-space:normal;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.28;word-break:break-word;}
+  .check{
+    width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:1.5px solid rgba(64,48,120,.18);
+    background:transparent;color:transparent;font-size:11px;line-height:1;cursor:pointer;
+    transition:background .18s,border-color .18s,color .18s,transform .18s;padding:0;
+  }
+  .check:hover{border-color:var(--violet);color:var(--violet);}
+  .check:active{transform:scale(.92);}
+  .tl-row.done .check{background:var(--green);border-color:var(--green);color:#fff;}
+  .tl-row.done .course{color:var(--faint);}
+  .tl-row.done .task{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(64,48,120,.25);}
+  .tl-row.done .tl-card{opacity:.58;box-shadow:none;}
+  .tl-row.free .tl-card{background:rgba(255,255,255,.24);border-style:dashed;}
+  .tl-row.free .course{font-weight:500;color:var(--muted);}
+  .footer{
+    position:relative;z-index:2;height:48px;flex:0 0 48px;display:flex;align-items:center;
+    padding:0 14px;border-top:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);
+  }
+  .footer button{
+    border:0;background:transparent;color:var(--muted);font-size:9.5px;font-family:inherit;
+    padding:6px 9px;border-radius:8px;cursor:pointer;transition:background .16s,color .16s;
+  }
+  .footer button:hover{background:rgba(109,74,255,.08);color:var(--violet);}
+  .updated{margin-left:auto;font-size:8.5px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .week{display:none;flex:1;min-height:0;overflow-y:auto;padding:2px 20px 0;scrollbar-width:none;}
+  .week::-webkit-scrollbar{display:none;}
+  .widget.week-mode .today{display:none;}
+  .widget.week-mode .week{display:block;}
+  .widget.week-mode .today-actions{display:none;}
+  .week-actions{display:none;}
+  .widget.week-mode .week-actions{display:flex;}
+  .week-day{display:flex;align-items:baseline;gap:8px;margin:12px 0 5px;}
+  .week-day b{font-size:11px;color:var(--violet);font-weight:700;}
+  .week-day span{font-size:9px;color:var(--faint);}
+  .week-item{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:9px;font-size:9.5px;color:var(--ink-soft);}
+  .week-item b{font-weight:600;color:var(--ink);flex:0 0 auto;font-family:"Segoe UI",sans-serif;}
+  .week-item.exam{background:rgba(217,83,111,.08);color:var(--red);}
+  .week-item.exam b{color:var(--red);}
+  .week-item.free{color:var(--faint);}
+  .week-item .w-time{flex:0 0 42px;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  /* edit modal */
+  .modal{position:fixed;inset:0;background:rgba(38,30,70,.30);backdrop-filter:blur(9px);
+    display:none;align-items:center;justify-content:center;z-index:100;}
+  .modal.show{display:flex;}
+  .modal-card{width:366px;max-height:438px;background:rgba(255,255,255,.97);
+    border:1px solid rgba(255,255,255,.95);border-radius:18px;
+    box-shadow:0 26px 80px rgba(58,38,120,.32);display:flex;flex-direction:column;overflow:hidden;}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;
+    padding:12px 14px 8px;font-size:12px;font-weight:700;color:var(--ink);}
+  .modal-head button{border:0;background:transparent;color:var(--muted);font-size:16px;
+    width:26px;height:26px;border-radius:8px;cursor:pointer;}
+  .modal-head button:hover{background:rgba(109,74,255,.08);color:var(--violet);}
+  .modal-head input[type=date]{margin-left:auto;margin-right:6px;border:1px solid rgba(64,48,120,.14);
+    background:#fff;color:var(--ink-soft);border-radius:7px;padding:3px 5px;font-family:inherit;
+    font-size:9px;outline:none;}
+  .modal-head input[type=date]:focus{border-color:var(--violet);}
+  .modal-body{padding:2px 12px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;}
+  .modal-body::-webkit-scrollbar{width:4px;}
+  .modal-body::-webkit-scrollbar-thumb{background:rgba(109,74,255,.2);border-radius:4px;}
+  .edit-row{background:rgba(109,74,255,.045);border:1px solid rgba(109,74,255,.08);
+    border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:5px;}
+  .edit-line{display:flex;gap:5px;align-items:center;}
+  .edit-line input{border:1px solid rgba(64,48,120,.14);background:#fff;color:var(--ink);
+    border-radius:7px;padding:4px 6px;font-family:inherit;font-size:9.5px;outline:none;min-width:0;}
+  .edit-line input:focus{border-color:var(--violet);box-shadow:0 0 0 2px rgba(109,74,255,.10);}
+  .edit-line input[type=time]{flex:0 0 82px;}\n  .edit-line input[type=time]::-webkit-calendar-picker-indicator{opacity:.35;margin-left:0;padding:0;}
+  .edit-line .course-in{flex:0 0 92px;}
+  .edit-line .task-in{flex:1;}
+  .edit-line .del{border:0;background:transparent;color:var(--faint);font-size:14px;
+    width:22px;height:22px;border-radius:6px;cursor:pointer;flex:0 0 22px;}
+  .edit-line .del:hover{background:rgba(217,83,111,.10);color:var(--red);}
+  .modal-foot{display:flex;gap:6px;align-items:center;padding:8px 12px 12px;
+    border-top:1px solid rgba(64,48,120,.08);}
+  .modal-foot button{border:0;background:transparent;color:var(--muted);font-family:inherit;
+    font-size:9.5px;padding:6px 8px;border-radius:8px;cursor:pointer;}
+  .modal-foot button:hover{background:rgba(109,74,255,.08);color:var(--violet);}
+  .modal-foot .primary{margin-left:auto;background:var(--violet);color:#fff;padding:7px 16px;}
+  .modal-foot .primary:hover{background:#5b3be0;color:#fff;}
+  .modal-foot .danger:hover{background:rgba(217,83,111,.10);color:var(--red);}
+  .widget.collapsed{height:76px;border-radius:24px;}
+  .widget.collapsed .topbar{height:30px;flex-basis:30px;}
+  .widget.collapsed .brand-sub{display:none;}
+  .widget.collapsed .today,.widget.collapsed .footer,.widget.collapsed .week{display:none;}
+  .widget.collapsed .hero{flex:1;padding:0 20px;gap:16px;}
+  .widget.collapsed #dnum{font-size:42px;letter-spacing:-3px;}
+  .widget.collapsed #dunit{font-size:10px;margin-bottom:6px;}
+  .widget.collapsed #dlabel{display:none;}
+  .widget.collapsed .hero-divider{height:34px;}
+  .widget.collapsed #examName{font-size:13px;max-width:200px;}
+  .widget.collapsed #examMeta,.widget.collapsed #examRoom{display:none;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+  #err{display:none;position:absolute;left:8px;right:8px;bottom:8px;z-index:99;
+    background:#fff;color:#c0264a;border:1px solid #f3c2ce;border-radius:8px;
+    padding:6px 8px;font-size:10px;line-height:1.35;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<script>
+  window.onerror = function(msg, src, line, col, err){
+    var el = document.getElementById('err');
+    if (el) { el.style.display = 'block'; el.textContent = msg + ' @' + line + ':' + col; }
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.log) {
+      window.pywebview.api.log(msg + ' @' + line + ':' + col);
+    }
+    return false;
+  };
+  window.addEventListener('unhandledrejection', function(e){
+    var el = document.getElementById('err');
+    if (el) { el.style.display = 'block'; el.textContent = 'Promise: ' + (e.reason && e.reason.message || e.reason); }
+  });
+</script>
+<div class="widget" id="widget">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="brand"><span class="brand-dot"></span><span>考试总控</span><span class="brand-sub">EXAM DESK</span></div>
+    <div class="win">
+      <button id="collapseBtn" title="折叠">—</button>
+      <button id="closeBtn" class="close" title="退出">×</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-left">
+      <div class="days"><span id="dnum">3</span><span id="dunit">天</span></div>
+      <div id="dlabel">后考试</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-right">
+      <div id="examName">战略管理</div>
+      <div id="examMeta">12月05日 周六 · 10:30</div>
+      <div id="examRoom">A区-A5106 · 29号</div>
+    </div>
+  </section>
+
+  <section class="today" id="today">
+    <div class="today-head">
+      <div class="today-left">
+        <span class="today-title">今日安排</span>
+        <span class="today-date" id="todayDate">12月01日 · 周二</span>
+      </div>
+      <div class="ring">
+        <svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="ringFg" cx="22" cy="22" r="18"/></svg>
+        <span id="ringText">0/3</span>
+      </div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="week" id="week"></section>
+
+  <footer class="footer">
+    <div class="today-actions" id="todayActions">
+      <button id="weekBtn">本周</button>
+      <button id="editBtn">编辑</button>
+      <button id="reloadBtn">重载</button>
+      <button id="folderBtn">总控</button>
+    </div>
+    <div class="week-actions" id="weekActions">
+      <button id="todayBtn">返回今日</button>
+      <button id="editBtn2">编辑</button>
+      <button id="reloadBtn2">重载</button>
+      <button id="folderBtn2">总控</button>
+    </div>
+    <span class="updated" id="updated">—</span>
+  </footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>编辑日程</span>
+      <input type="date" id="editDate">
+      <button id="modalClose" title="关闭">×</button>
+    </div>
+    <div class="modal-body" id="editRows"></div>
+    <div class="modal-foot">
+      <button id="addRow">+ 添加一项</button>
+      <button id="resetPlan" class="danger">恢复自动</button>
+      <button id="savePlan" class="primary">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Electron preload exposes window.desktop; keep the same shape the page
+  // already uses for pywebview.
+  if (window.desktop && !window.pywebview) {
+    window.pywebview = { api: window.desktop };
+  }
+  const $ = (s) => document.querySelector(s);
+  const widget = $('#widget');
+  let DATA = null;
+  let EDIT_DATE = '';
+  let dragging = null;
+  let moved = false;
+  let pending = {x: 0, y: 0};
+  let raf = null;
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+  ));
+
+  function queueMove(dx, dy) {
+    pending.x += dx; pending.y += dy;
+    if (!raf) {
+      raf = requestAnimationFrame(() => {
+        if (window.pywebview) window.pywebview.api.move(pending.x, pending.y);
+        pending = {x: 0, y: 0}; raf = null;
+      });
+    }
+  }
+
+  function bindDrag() {
+    const bar = $('#topbar');
+    bar.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) return;
+      dragging = {x: e.screenX, y: e.screenY};
+      moved = false;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const dx = e.screenX - dragging.x;
+      const dy = e.screenY - dragging.y;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+      if (dx || dy) {
+        queueMove(dx, dy);
+        dragging = {x: e.screenX, y: e.screenY};
+      }
+    });
+    window.addEventListener('mouseup', () => { dragging = null; });
+  }
+
+  function renderRows(rows) {
+    const box = $('#timeline');
+    box.innerHTML = rows.map((r, i) => {
+      const cls = [r.done ? 'done' : '', r.kind === 'exam' ? 'exam' : '', r.kind === 'free' ? 'free' : ''].join(' ');
+      const dur = r.hours ? `<span class="dur">${r.hours}h</span>` : '';
+      return `
+        <div class="tl-row ${cls}" data-idx="${r.idx}" style="animation-delay:${i * 40}ms">
+          <div class="tl-time"><b>${esc(r.time1)}</b><span>${esc(r.time2)}</span></div>
+          <div class="tl-rail"><div class="dot" data-idx="${r.idx}" title="点击切换完成"></div></div>
+          <div class="tl-card">
+            <div class="tl-main">
+              <div class="tl-top"><span class="course">${esc(r.course)}</span>${dur}</div>
+              <div class="task">${esc(r.task)}</div>
+            </div>
+            <button class="check" data-idx="${r.idx}" aria-label="切换完成">✓</button>
+          </div>
+        </div>`;
+    }).join('');
+
+    box.querySelectorAll('.dot, .check').forEach(el => {
+      el.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!window.pywebview) return;
+        const idx = parseInt(el.dataset.idx, 10);
+        const data = await window.pywebview.api.toggle(idx);
+        if (data) render(data);
+      });
+    });
+  }
+
+  function renderRing(done, total) {
+    const r = 18;
+    const c = 2 * Math.PI * r;
+    const fg = $('#ringFg');
+    fg.style.strokeDasharray = `${c}`;
+    fg.style.strokeDashoffset = `${c * (1 - (total ? done / total : 0))}`;
+    $('#ringText').textContent = `${done}/${total}`;
+  }
+
+  function renderWeek(week) {
+    const box = $('#week');
+    box.innerHTML = week.map(day => {
+      const items = day.items.map(it => {
+        if (it.kind === 'exam') {
+          return `<div class="week-item exam"><span class="w-time">${esc(it.time)}</span><b>${esc(it.course)}</b><span>考试</span></div>`;
+        }
+        if (it.kind === 'free') {
+          return `<div class="week-item free"><span class="w-time"></span><span>${esc(it.task)}</span></div>`;
+        }
+        return `<div class="week-item"><span class="w-time">${esc(it.time)}</span><b>${esc(it.course)}</b><span>${esc(it.task)}</span></div>`;
+      }).join('');
+      return `
+        <div class="week-day"><b>${esc(day.label)}</b><span>${esc(day.weekday)}${day.countdown ? ' · ' + esc(day.countdown) : ''}</span></div>
+        ${items}`;
+    }).join('');
+  }
+
+  function render(data) {
+    DATA = data;
+    const c = data.countdown || {};
+    $('#dnum').textContent = c.num || '—';
+    $('#dunit').textContent = c.unit || '';
+    $('#dlabel').textContent = c.label || '';
+    $('#examName').textContent = c.name || '—';
+    $('#examMeta').textContent = c.meta || '—';
+    $('#examRoom').textContent = c.room || '';
+
+    const t = data.today || {};
+    $('#todayDate').textContent = t.label || '';
+    renderRows(t.rows || []);
+    renderRing(t.done || 0, t.total || 0);
+    renderWeek(data.week || []);
+    $('#updated').textContent = data.updated || '';
+
+    widget.classList.toggle('collapsed', !!data.collapsed);
+    $('#collapseBtn').textContent = data.collapsed ? '+' : '—';
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.log) {
+      const tl = $('#timeline');
+      window.pywebview.api.log('rows=' + ((t.rows || []).length) +
+        ' timelineH=' + (tl ? tl.offsetHeight : -1) +
+        ' todayH=' + ($('#today') ? $('#today').offsetHeight : -1) +
+        ' widgetH=' + widget.offsetHeight +
+        ' firstRow=' + (tl && tl.firstElementChild ? tl.firstElementChild.offsetHeight : -1));
+    }
+  }
+
+  function setWeek(on) {
+    widget.classList.toggle('week-mode', on);
+  }
+
+  function editRowHtml(t) {
+    return `<div class="edit-row">
+      <div class="edit-line">
+        <input type="time" class="start" value="${esc(t.start || '08:30')}">
+        <input type="time" class="end" value="${esc(t.end || '10:45')}">
+        <button class="del" title="删除">×</button>
+      </div>
+      <div class="edit-line">
+        <input class="course-in" type="text" placeholder="科目" value="${esc(t.course || '')}">
+        <input class="task-in" type="text" placeholder="第几章 / 任务" value="${esc(t.task || '')}">
+      </div>
+    </div>`;
+  }
+
+  function renderEditor(tasks) {
+    const box = $('#editRows');
+    box.innerHTML = tasks.map(editRowHtml).join('');
+    box.querySelectorAll('.del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('.edit-row');
+        if (row) row.remove();
+      });
+    });
+  }
+
+  function collectEditor() {
+    return Array.from(document.querySelectorAll('#editRows .edit-row')).map(row => ({
+      start: row.querySelector('.start').value || '08:30',
+      end: row.querySelector('.end').value || '10:45',
+      course: row.querySelector('.course-in').value.trim(),
+      task: row.querySelector('.task-in').value.trim(),
+    }));
+  }
+
+  async function loadEditor(date) {
+    if (!window.pywebview || !date) return;
+    const day = await window.pywebview.api.dayData(date);
+    EDIT_DATE = date;
+    $('#editDate').value = date;
+    const tasks = (day.rows || []).map(r => ({
+      start: r.time1, end: r.time2, course: r.course, task: r.task,
+    }));
+    renderEditor(tasks.length ? tasks : [{ start: '08:30', end: '10:45', course: '', task: '' }]);
+  }
+
+  function openEditor() {
+    if (!DATA) return;
+    const date = DATA.today.dateKey;
+    $('#modal').classList.add('show');
+    loadEditor(date);
+  }
+
+  function closeEditor() {
+    $('#modal').classList.remove('show');
+  }
+
+  async function saveEditor() {
+    if (!window.pywebview || !DATA) return;
+    const date = EDIT_DATE || DATA.today.dateKey;
+    const tasks = collectEditor().filter(t => t.course || t.task);
+    if (!date || !tasks.length) {
+      closeEditor();
+      return;
+    }
+    const data = await window.pywebview.api.saveCustom(date, { tasks });
+    if (data && date === DATA.today.dateKey) render(data);
+    closeEditor();
+  }
+
+  async function resetEditor() {
+    if (!window.pywebview || !DATA) return;
+    const date = EDIT_DATE || DATA.today.dateKey;
+    if (!date) return;
+    const data = await window.pywebview.api.resetCustom(date);
+    if (data && date === DATA.today.dateKey) render(data);
+    closeEditor();
+  }
+
+  async function init() {
+    if (!window.desktop) bindDrag();
+    $('#collapseBtn').addEventListener('click', async () => {
+      if (!window.pywebview) return;
+      const data = await window.pywebview.api.collapse();
+      if (data) render(data);
+    });
+    $('#closeBtn').addEventListener('click', () => {
+      if (window.pywebview) window.pywebview.api.close();
+    });
+    $('#weekBtn').addEventListener('click', () => setWeek(true));
+    $('#todayBtn').addEventListener('click', () => setWeek(false));
+    for (const id of ['editBtn', 'editBtn2']) {
+      $('#' + id).addEventListener('click', openEditor);
+    }
+    $('#modalClose').addEventListener('click', closeEditor);
+    $('#editDate').addEventListener('change', (e) => loadEditor(e.target.value));
+    $('#addRow').addEventListener('click', () => {
+      const cur = collectEditor();
+      cur.push({ start: '19:30', end: '21:45', course: '', task: '' });
+      renderEditor(cur);
+      const box = $('#editRows');
+      box.scrollTop = box.scrollHeight;
+    });
+    $('#savePlan').addEventListener('click', saveEditor);
+    $('#resetPlan').addEventListener('click', resetEditor);
+    $('#modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') closeEditor();
+    });
+    for (const id of ['reloadBtn', 'reloadBtn2']) {
+      $('#' + id).addEventListener('click', async () => {
+        if (!window.pywebview) return;
+        const data = await window.pywebview.api.reload();
+        if (data) render(data);
+      });
+    }
+    for (const id of ['folderBtn', 'folderBtn2']) {
+      $('#' + id).addEventListener('click', () => {
+        if (window.pywebview) window.pywebview.api.folder();
+      });
+    }
+    if (window.pywebview) {
+      const data = await window.pywebview.api.data();
+      if (data) render(data);
+    }
+    // keep countdown fresh without a full reload
+    setInterval(async () => {
+      if (!window.pywebview) return;
+      const data = await window.pywebview.api.data();
+      if (data) render(data);
+    }, 60000);
+  }
+
+  window.addEventListener('pywebviewready', init);
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.pywebview) init();
+  });
+</script>
+</body>
+</html>

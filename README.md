@@ -29,6 +29,27 @@ ReviewCraft 是一套给 **AI Agent** 用的工作流包（Skill），**不绑�
 
 ---
 
+## 2026-12 新增：多科总控 + 桌面悬浮窗
+
+当用户有 **2 门以上考试**（期末周、考试日期不均、资料不齐）时，ReviewCraft 先做“总控”，再逐科出包：
+
+- `00_总控/考试日历.md`：7 门考试的日期、时间、地点、倒计时、资料状态
+- `00_总控/复习总计划.md/.pdf`：29 天逐日三块，细到“第几章/第几讲”
+- `00_总控/今日看板.md`：每天只看这一页
+- `00_总控/资料生产队列.md`：哪门缺包、生成到哪一步
+- `exam_schedule.ics`：导入手机日历
+- `references/make_multi_plan.py`：按考试日 + 工作量 + 硬截止 + 背靠背自动排期；支持 `topics` 章节级任务、D-1 只回炉、手动覆盖
+
+**桌面悬浮窗**（可选）：`references/exam-widget/`，Electron 浅色玻璃卡片，显示倒计时/今日三块/章节/勾选/本周，支持手动编辑任意日期，开机自启。
+
+```powershell
+python references/exam-widget/install_widget.py --project "F:\path\to\00_总控"
+```
+
+手动改动写入 `custom_schedule.json`，重跑计划不会覆盖；点“恢复自动”回到 `plan.json`。
+
+---
+
 ## 输出什么
 
 默认 2 + 2N 个核心文件，再加 0–3 个附件（N = 模拟卷数量，默认 5；共 12–15 个）：
