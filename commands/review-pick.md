@@ -16,6 +16,7 @@ argument-hint: "<课程材料目录> [模块组合，例如: notes,site 或 exam
 | `exercises` | `02_章节练习.pdf` | 学完一章立刻刷题巩固 |
 | `exams` | `模拟卷 A–C / A–E.pdf` + 独立评分答案册 | 考前仿真限时模考 |
 | `site` | 离线交互复习网站（`index.html` + `unit/*.md/.html`） | 手机/电脑刷背、默写模式、查阅原课件 |
+| `mindmap` | XMind 4 级交互思维导图（`mindmap.html` / `.svg` / `.png`） | 考前全局抓骨架、单章 4 级专注、背诵遮罩自测 |
 | `card` | `13_考前速查卡.pdf`（1 页 A4） | 考前 1–2 天极限速记 |
 | `plan` | `14_复习计划.pdf` + `.md` + `.plan.json` | 倒计时每日排期与间隔重复 |
 | `fix` | `复盘报告.pdf` + `补弱卷.pdf` + `错题本.pdf` | 刷卷后查漏补缺 |
@@ -26,5 +27,6 @@ argument-hint: "<课程材料目录> [模块组合，例如: notes,site 或 exam
 2. **统一 Step 0 考情提取与资料精读**（只做一次，供所有选中模块复用）。
 3. **按所选模块并行/分步产出**：
    - 含 `notes` / `exercises` / `exams` / `card` / `plan` / `fix` → 调用 `skills/latex-review-materials/SKILL.md` 对应章节与脚本；
-   - 含 `site` → 调用 `skills/course-review-template/SKILL.md` 与 `build_unit.py`。
+   - 含 `site` → 调用 `skills/course-review-template/SKILL.md` 与 `build_unit.py`；
+   - 含 `mindmap` → 调用 `skills/mindmap-skill/SKILL.md` 与 `scripts/render.py`。
 4. **交付清单**：汇总本次实际生成的全部文件及打开方式。

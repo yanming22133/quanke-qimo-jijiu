@@ -1,12 +1,12 @@
 ---
 name: review-all
-description: 一键生成全套期末复习资料（知识点汇总 + 章节练习 + 模拟卷与答案 + 考前速查卡 + 倒计时复习计划 + 离线交互复习网站）
+description: 一键生成全套期末复习资料（知识点汇总 + 章节练习 + 模拟卷与答案 + 考前速查卡 + 倒计时复习计划 + 离线交互复习网站 + XMind 思维导图）
 argument-hint: "<课程材料目录> [考试日期] [模拟卷套数: 默认5]"
 ---
 
 # `/review-all` · 全套期末复习资料一键生成
 
-按顺序协同调用 `skills/latex-review-materials/SKILL.md` 与 `skills/course-review-template/SKILL.md`，基于同一份 Step 0 考试情报，交付**打印刷卷 + 电子屏刷背**全套资料。
+按顺序协同调用 `skills/latex-review-materials/SKILL.md`、`skills/course-review-template/SKILL.md` 与 `skills/mindmap-skill/SKILL.md`，基于同一份 Step 0 考试情报，交付**打印刷卷 + 电子屏刷背 + 思维导图速记**全套资料。
 
 ## 执行步骤
 
@@ -21,4 +21,7 @@ argument-hint: "<课程材料目录> [考试日期] [模拟卷套数: 默认5]"
 4. **离线交互复习网站**（按 `skills/course-review-template/SKILL.md`）：
    - 在目标目录生成 `index.html`、`site.js`、`unit/*.md` 并通过 `build_unit.py` 编译为 `unit/*.html`
    - 包含平行分栏、星级筛选、离线 Mermaid 图、单题独立切换答案、`🧠 默写模式` 与 `📄 原始课件` 栏。
-5. **统一验收交付**：汇报全部生成文件路径、未确认的默认假设及待核对项。
+5. **XMind 4 级交互思维导图**（按 `skills/mindmap-skill/SKILL.md`）：
+   - 按三级单一原子考点 + 四级逐条详写规范生成全书知识树（章节多时可多子 Agent 并发分片）
+   - 调用 `python skills/mindmap-skill/scripts/render.py` 渲染离线 HTML（可选同步导出矢量 SVG）并挂载至复习网站首页。
+6. **统一验收交付**：汇报全部生成文件路径、未确认的默认假设及待核对项。

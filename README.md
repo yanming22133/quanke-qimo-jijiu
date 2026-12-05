@@ -66,6 +66,7 @@ python references/exam-widget/install_widget.py --project "F:\path\to\00_总控"
 | `13_考前速查卡.pdf` | 一页纸：公式、易错点、答题模板（可选） |
 | `14_复习计划.pdf` | 从考试日期倒排的每日计划：每天三块、间隔重复、限时卷、红黄绿优先级（可选） |
 | `15_错题本.pdf` | 复盘累积的错题清单（可选） |
+| `mindmap.html` / `.svg` | XMind 风格 4 级交互思维导图（离线 HTML / 矢量 SVG / 可选 PNG，支持单章 4 级专注、背诵遮罩与双指缩放） |
 | `NN_课本OCR_考点章节/` | 扫描版教材的文字版（可选） |
 | `_tex源文件/` | 全部 `.tex`，可自行改题重编译 |
 
@@ -173,7 +174,7 @@ A/B/C/D/E 只是**套卷编号**，不是难度等级：
 
 不传卷子也行，直接说“我第 5 章不会”，它按单点补弱出阶梯题。
 
-### 6. 输出格式可选：PDF / DOCX / 离线交互复习网站（HTML）
+### 6. 输出格式可选：PDF / DOCX / 离线交互复习网站（HTML） / XMind 思维导图
 
 - **PDF**（默认）：LaTeX 排版，最适合打印和整卷限时模考。
 - **DOCX**：走 Markdown + pandoc，标注“best effort”（tcolorbox 变引用块，公式转 Word 公式）。Pandoc 没装会提示安装命令，装不上就回退 PDF。
@@ -184,6 +185,10 @@ A/B/C/D/E 只是**套卷编号**，不是难度等级：
   - 单题独立切换答案与采分点 + 一键全部展开/收起
   - 平行 `📄 原始课件` 栏（PDF 懒加载内嵌预览 + Word 原件下载）与非吸顶移动端友好布局
   - 完整语法与构建规范见 `skills/latex-review-materials/references/web-site-builder.md`。
+- **XMind 风格 4 级交互思维导图（HTML / SVG / PNG）**：基于 `skills/mindmap-skill/` 与零依赖渲染器 `scripts/render.py`，支持 Markdown 大纲、JSON 树或多子 Agent 并发分片合并（`--merge`），强制执行**三级单一原子考点 + 四级逐条详写**，一键渲染：
+  - 离线交互式 HTML（左右平衡导图 / 向右逻辑图一键切换、1–4 级展开、顶部章节胶囊一键单章 4 级专注、🧠 背诵遮罩自测、关键词搜索定位、速记口诀卡、护眼夜间模式与移动端双指捏合缩放）
+  - 独立矢量 SVG（三次贝塞尔曲线 + 分级卡片，可直接嵌入文档或打印）及可选高清 PNG（`cairosvg`）
+  - 完整规则与示例见 `skills/mindmap-skill/SKILL.md` 与 `skills/mindmap-skill/references/`。
 
 ### 7. 复习计划与速查卡
 
@@ -223,15 +228,16 @@ A/B/C/D/E 只是**套卷编号**，不是难度等级：
 
 ## 快捷指令（单选 / 自由组合 / 全套生成）
 
-仓库在 `commands/` 下内置了 7 个模块化指令文件，既可单独生成某一类资料，也可自由组合任意几类，或一键生成全套（支持直接放进支持自定义命令的 Agent 目录，或直接把指令路径/名称告诉 Agent）：
+仓库在 `commands/` 下内置了 8 个模块化指令文件，既可单独生成某一类资料，也可自由组合任意几类，或一键生成全套（支持直接放进支持自定义命令的 Agent 目录，或直接把指令路径/名称告诉 Agent）：
 
 | 指令 | 文件 | 作用 | 使用示例 |
 | :--- | :--- | :--- | :--- |
-| **`/review-all`** | `commands/review-all.md` | **全套一键生成**（知识点 + 练习 + 模拟卷与答案 + 速查卡 + 复习计划 + 离线复习网站） | `/review-all F:\课程\战略管理 2026-12-05` |
-| **`/review-pick`** | `commands/review-pick.md` | **自由组合任意几类**（`notes` / `exercises` / `exams` / `site` / `card` / `plan` / `fix`） | `/review-pick F:\课程\战略管理 notes,site,exams` |
+| **`/review-all`** | `commands/review-all.md` | **全套一键生成**（知识点 + 练习 + 模拟卷与答案 + 速查卡 + 复习计划 + 离线复习网站 + XMind 思维导图） | `/review-all F:\课程\战略管理 2026-12-05` |
+| **`/review-pick`** | `commands/review-pick.md` | **自由组合任意几类**（`notes` / `exercises` / `exams` / `site` / `mindmap` / `card` / `plan` / `fix`） | `/review-pick F:\课程\战略管理 notes,site,mindmap` |
 | **`/review-notes`** | `commands/review-notes.md` | 单独生成**知识点汇总 PDF**（可选 `--with-card` 附一页速查卡） | `/review-notes F:\课程\战略管理 --with-card` |
 | **`/review-exams`** | `commands/review-exams.md` | 单独生成**章节练习 + 模拟卷 A–C/A–E 与独立答案册 PDF** | `/review-exams F:\课程\战略管理 A-C` |
 | **`/review-site`** | `commands/review-site.md` | 单独生成**离线交互复习网站 HTML**（平行分栏、星级筛选、Mermaid、单题切换、默写模式、原课件） | `/review-site F:\课程\战略管理` |
+| **`/review-mindmap`** | `commands/review-mindmap.md` | 单独生成 **XMind 风格 4 级交互思维导图**（离线 HTML / 矢量 SVG / 可选 PNG，支持背诵遮罩与双指缩放） | `/review-mindmap F:\课程\战略管理` |
 | **`/review-plan`** | `commands/review-plan.md` | 单独生成**倒计时每日复习计划**（可选 `--with-card` 附速查卡） | `/review-plan 2026-12-05 4h 第五章` |
 | **`/review-fix`** | `commands/review-fix.md` | 单独执行**错题复盘 + 补弱卷与答案 + 错题本** | `/review-fix F:\课程\模拟卷A_已作答.pdf` |
 
@@ -311,9 +317,10 @@ reviewcraft/
 │   ├── review-pick.md                 # /review-pick  自由组合任意几类模块
 │   ├── review-notes.md                # /review-notes 单独生成知识点汇总（+可选速查卡）
 │   ├── review-exams.md                # /review-exams 单独生成模拟卷与章节练习
-│   ├── review-site.md                 # /review-site  单独生成离线交互复习网站
-│   ├── review-plan.md                 # /review-plan  单独生成倒计时复习计划
-│   └── review-fix.md                  # /review-fix   错题复盘与定向补弱卷
+│   ├── review-site.md                 # /review-site     单独生成离线交互复习网站
+│   ├── review-mindmap.md              # /review-mindmap  单独生成 XMind 4 级交互思维导图
+│   ├── review-plan.md                 # /review-plan     单独生成倒计时复习计划
+│   └── review-fix.md                  # /review-fix      错题复盘与定向补弱卷
 └── skills/
     ├── latex-review-materials/
     │   ├── SKILL.md
@@ -334,12 +341,22 @@ reviewcraft/
     │           ├── ink-saving.tex     # 省墨讲义模板
     │           ├── figures.tex        # TikZ 图模板
     │           └── study-site/        # 离线交互复习网站静态模板
-    └── course-review-template/        # 独立的离线复习网站生成 Skill（Markdown 驱动）
-        ├── SKILL.md
+    ├── course-review-template/        # 独立的离线复习网站生成 Skill（Markdown 驱动）
+    │   ├── SKILL.md
+    │   ├── scripts/
+    │   │   └── build_unit.py          # Markdown -> HTML 编译器（支持单文件/整目录）
+    │   └── assets/
+    │       └── study-site/            # 完整离线网站模板（含本地 vendor/mermaid.min.js、默写模式等）
+    └── mindmap-skill/                 # 独立的 XMind 4 级交互思维导图 Skill（HTML / SVG / PNG）
+        ├── SKILL.md                   # 触发条件 + 6 步工作流（含多子 Agent 并发分片）+ 输出规范
+        ├── references/
+        │   ├── structure-rules.md     # 4 级树规范、三级原子化铁律、四级逐条详写、JSON/MD Schema
+        │   ├── style-guide.md         # 配色、双布局、节点样式、CSS 竖条与移动端双指缩放防坑
+        │   └── examples.md            # 3 个输入 → 输出完整示例（MD / JSON / 并发分片合并）
         ├── scripts/
-        │   └── build_unit.py          # Markdown -> HTML 编译器（支持单文件/整目录）
+        │   └── render.py              # 零依赖渲染器：MD/JSON/分片合并 → HTML / SVG / PNG + 质量审计
         └── assets/
-            └── study-site/            # 完整离线网站模板（含本地 vendor/mermaid.min.js、默写模式等）
+            └── template.html          # XMind 交互模板（双指缩放、4 级换行、背诵遮罩、单章专注、夜间模式）
 ```
 
 ---
