@@ -1,6 +1,12 @@
 ---
 name: latex-review-materials
-description: Use when generating Chinese LaTeX review materials (PDF/DOCX) or an interactive offline Markdown-driven HTML review website from any course content (PDFs, PPTs, DOCX, lecture recordings), or planning the final days before an exam. Extracts the real exam format, scope and emphasis first, then builds chapter summaries, exercises, 3-5 mock papers with separate answer files, scoring rubrics, answer space for writing, six big-question types, and optional interactive static review websites (parallel tabs, star-rated考点 filtering, offline Mermaid flowcharts, per-question Q&A toggles, cloze-blur 默写模式, and original courseware preview). Also the multi-course exam command center: given 2+ exams with uneven dates, missing packets and limited hours, it builds a master exam calendar, a day-by-day cross-course schedule with D-1 review-only and back-to-back deadlines, a daily dashboard, and a per-course material production queue; it can audit existing packets and add only what is missing. Ships a reusable Electron desktop exam widget with countdown, today's chapter-level blocks, week view, manual per-date schedule editing and auto-start. Includes countdown study-plan generation and per-type playbooks for STEM, humanities, ideology/politics, management, law and medicine.
+description: >-
+  Generate Chinese course review materials from textbooks, slides, lecture recordings and past exams.
+  Use for chapter notes, exercises, detailed short answers, mock exams with separate worked solutions
+  and scoring rubrics, or targeted practice after grading. Supports PDF, DOCX and offline interactive
+  HTML review sites. Also use for single-course countdown plans, multi-course exam calendars,
+  cross-course daily schedules, audits of existing materials and the optional Electron desktop exam
+  widget with countdown, editable daily tasks and week view.
 ---
 
 # LaTeX Chinese Review Materials Generator (Universal)
