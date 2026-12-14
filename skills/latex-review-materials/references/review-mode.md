@@ -65,7 +65,7 @@ Use after the student has taken a paper. Two triggers:
 \section*{三、综合题（1--2 道）}
 % 跨知识点，接近考试最后一道大题
 
-\section*{四、答案}
+% 另存为补弱卷_答案.tex
 % 步骤 + 该步对应的错因提醒
 ```
 
@@ -75,7 +75,7 @@ Use after the student has taken a paper. Two triggers:
 - 难度递进：基础 → 变式 → 综合。
 - 自述薄弱点优先于统计推测。
 - “时间不够”只做限时训练，不加题量。
-- 补弱卷同样留答题空间。
+- 补弱卷同样留答题空间。简答题按 [第 7 节](exam-blueprint.md) 给完整作答与逐点解析。围绕原答漏项，示范补上哪句话、为什么能得分。新题建议分值不能用来推算原卷成绩。
 - 答卷可能含个人信息，生成前提醒打码。
 
 ## 6. 错题本

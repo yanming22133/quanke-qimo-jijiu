@@ -42,7 +42,7 @@ The five templates in SKILL.md are the minimum. This file adds the details that 
 **Paper must include**:
 - 公式表 / 常数表（若考试允许）
 - 明确说明计算器、单位、有效数字要求
-- 画图题给坐标纸或空白网格（半页）
+- 画图题留半页空白，必要时仅给坐标轴和标签
 
 **Marking**: 步骤分——公式 30%、代入 30%、结果 30%、单位/量纲 10%（各校略有差异，按老师习惯）。
 
@@ -62,7 +62,7 @@ The five templates in SKILL.md are the minimum. This file adds the details that 
 
 **Marking dimensions**: 观点（是否切题、是否有判断）、论据（文本/史料/理论）、结构（层次）、表达（学术语言）。
 
-**Answer file**: 给“要点 + 可接受的其他观点”，不要只给一个标准答案；文科允许多元，但要求论证。
+**Answer file**: 示范一种有文本或史料支撑的完整作答，列出采分依据及可接受的其他观点，说明这些观点需要什么证据。
 
 **Answer space**: 名词 4 cm；简答 8 cm；材料分析 12 cm；论述 1.5 页。
 

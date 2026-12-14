@@ -52,15 +52,15 @@ Ask whether to include (default: yes in the last week):
 - `复习计划.pdf` — countdown plan from the real exam date (see §3.7).
 - `错题本.pdf` — accumulated wrong questions from review mode.
 
-**Chapter split for N exams** (maximizes coverage, no overlap):
+**Chapter split for N exams** (fallback for chapter practice when no real weighting is known):
 - A: first third — foundations
 - B: second third — core
 - C: last third + cross-chapter synthesis
 - D/E (optional): do NOT add new chapters. They re-test the same scope at higher difficulty (see §3.6).
 
-For small courses (≤3 chapters): fall back to 2 exams (A: Ch1-2, B: Ch2-3 with overlap allowed).
+For a mock exam, match the real topic weights on each paper. Core concepts can recur with different scenarios and tasks. Avoid repeating the same reasoning with only names or numbers swapped. For ≤3 chapters, default to 2 papers unless the user requests another count.
 
-Each exam uses the format extracted in Step 0. Fallback only if nothing is known: 20 MC (×1) + 10 multi (×2) + 10 T/F (×1) + 5 essay/calc (×10) = 100 pts, 120 min. Keep question topics NON-OVERLAPPING across the first three exams: a topic in Exam A should NOT appear in B or C. D/E may revisit topics but must change the angle and raise the cognitive level.
+If no format is known, label the fallback as provisional: 20 MC (×1) + 10 multi (×2) + 10 T/F (×1) + 5 essay/calc (×10) = 100 pts, 120 min.
 
 **Critical rules**:
 - `模拟卷*.tex` = questions ONLY + scratch paper. NEVER put answers in exam files.
@@ -77,11 +77,11 @@ Each exam uses the format extracted in Step 0. Fallback only if nothing is known
 - User provides course materials (PDF/PPT/DOCX) and wants PDF, DOCX, or interactive offline HTML website output
 - Any course type, any language mix (Chinese, English, bilingual)
 
-**Skip when**: only 1-2 pages of material; user needs single file only; pure English without CJK.
+**单题答疑或单独生成答案**：直接用题干和对应材料，按 §3.5.2、§5.5 作答核对。聊天答疑跳过整套问卷、排期和编译。
 
 ---
 
-## Step 0: Extract Exam Intelligence (BEFORE writing anything)
+## Step 0: Extract Exam Intelligence for Course Materials
 
 The biggest failure mode is generating a generic paper that does not match the real exam. Extract and write down this table first; put a one-paragraph "exam brief" on page 1 of the summary and in the delivery README.
 
@@ -98,7 +98,7 @@ The biggest failure mode is generating a generic paper that does not match the r
 Rules:
 - **Never** default to 20 MC + 10 multi + 10 T/F + 5 essay unless nothing else is available. That format is a fallback, not the default.
 - If the exam has no multiple-choice, do not invent MC. If it has one 30-point case, build the paper around cases.
-- If a recording exists, transcribe it first. The last lecture almost always contains format, scope and emphasis.
+- If a recording exists, use the supplied transcript or transcribe it once. The last lecture almost always contains format, scope and emphasis.
 - Exclusions are exam content too: "Ch7 is NOT in scope" must appear on page 1.
 
 ### 0.1 Intel inventory: what you can get varies by course
@@ -129,7 +129,7 @@ Always add one line: "两种表述均有效" only if the teacher actually said s
 
 ### 0.3 Ask before generating (format + personalization)
 
-Never start writing on assumptions. If the materials don't answer the questions below, ask the user — **in one batch, not one by one**.
+Use the user's instructions and course materials first. Ask once for unresolved choices relevant to the requested outputs. Apply the defaults below to unspecified preferences.
 
 **Must know (blocking):**
 1. 题型与分值：选择/简答/计算/证明/画图/编程/案例各几道、多少分、多长时间。
@@ -140,18 +140,18 @@ Never start writing on assumptions. If the materials don't answer the questions 
 4. 还剩几天、每天能投入几小时（决定资料厚度与套数）。
 5. 哪几章最弱（加权：多出题、多解释、多对比）。
 6. 目标分数（及格线 / 中上 / 冲高分 → 决定深度与是否加挑战题）。
-7. 想要几套卷（默认 5：A–C + D 提高 + E 挑战；时间紧可只要 3 套，或 2 套）。
-8. 答案要多细（只给答案 / 给步骤 / 给评分点 + 易错点）。
+7. 想要几套卷（A–C 基础至综合，D 提高，E 挑战）。
+8. 答案详略（默认详解，含完整作答、采分点和易错提醒。也可选只给答案或指定字数）。
 9. 是否需要 OCR 扫描教材、是否需要双语。
 10. 输出格式：PDF / DOCX / HTML 交互复习网站 / 组合（默认 PDF）。
 11. 要不要附加：考前速查卡 / 复习计划 / 错题本（默认考前一周加）。
 12. 资料形态：省墨讲义 / 彩框版 / 双栏速查 / 题目册+答案册（默认省墨讲义）。
 
-**Defaults if the user does not answer** (print them on page 1 so the user can correct):
-- 默认 5 套（A–C + D 提高 + E 挑战）；时间紧才降到 3 套；答案给评分点 + 关键步骤；不 OCR；中文；PDF。
-- 范围 = 所提供材料覆盖的章节；命题依据 = 材料中出现最多的那套，并标注“未确认”。
+**Defaults for unspecified preferences** (list only those used in the exam brief):
+- 默认 5 套（A–C + D 提高 + E 挑战）；课程不超过 3 章默认 2 套，考前 3 天内默认 1–2 套，用户明确指定的套数优先；简答题给完整参考作答和逐点解析（§3.5.2），其他题按题型给步骤与评分点；不 OCR；中文；PDF。
+- 范围 = 所提供材料覆盖的章节；命题依据不明时标注“未确认”，保留材料之间影响作答的差异。
 
-**How to ask**: paste one compact card (template in `references/exam-blueprint.md §1`), at most 6 questions at a time. If the user says "你看着办", state the defaults and proceed.
+**How to ask**: paste one compact card (template in `references/exam-blueprint.md §0`), at most 6 questions at a time. If the user says "你看着办", state the defaults and proceed.
 
 ### 0.4 Source conflicts
 
@@ -166,28 +166,15 @@ Make a conflict table: 知识点 | 说法 A（来源） | 说法 B（来源） |
 
 ---
 
-## Step 1: Read ALL Materials
+## Step 1: Read the in-scope materials
 
-**PDF — ALWAYS use `pdftotext` first** (the `Read` tool falsely reports "password-protected" on many unencrypted PDFs):
+先用大纲、目录和老师划定的范围定位材料。每份资料提取一次，按章节记录考点、出处（页码、幻灯片号或时间戳）、定义、适用条件和典型误区，供汇总、命题、答案共用。优先复用已有转录和提取结果，源文件或范围有变时重查受影响部分。对照原页核实公式、图表、单位和限定词。
 
-```bash
-pdftotext -layout "file.pdf" - 2>/dev/null | head -N   # N = pages needed
-# For specific pages: pdftotext -layout -f 1 -l 30 "file.pdf" -
-```
+- **PDF**: try `pdftotext -layout -f 1 -l 30 "file.pdf" -` for a page range. Check representative body pages before classifying a file as scanned. A blank cover is inconclusive.
+- **DOCX/PPTX**: use Python `zipfile` and `xml.etree.ElementTree`. Preserve slide order and include relevant tables and presenter notes.
+- **OCR**: when enabled, use the TOC/bookmarks to locate in-scope pages. OCR only missing or garbled pages. Keep page markers in `chN.txt`. Check numbers, negations and symbols against the page image. Flag unreadable passages and unverified parts without guessing an error rate.
 
-Only if `pdftotext` produces garbled output: try `Read` as fallback. If both fail, use `python -c "import PyPDF2; ..."` to attempt extraction.
-
-**DOCX/PPTX — Python `zipfile` + `xml.etree.ElementTree`** (see reference for template). Always use `glob.glob()` to avoid Windows Chinese path bugs.
-
-**Scanned textbook (no text layer) — OCR pipeline:**
-1. Check: `pdftotext -f 1 -l 3 book.pdf -` prints nothing → it is a scanned PDF.
-2. Use GPU OCR (PaddleOCR models via `rapidocr_onnxruntime` + `onnxruntime-gpu`, `use_cuda: true`): ~1.5 s/page at 200 dpi on an RTX 4070; CPU is ~30 s/page, so GPU matters.
-3. Get chapter page ranges from the scanned TOC (OCR the first ~10 pages) or PDF bookmarks: `PDF page = printed page + offset`.
-4. OCR chapter by chapter, one `chN.txt` per chapter, each page prefixed with `【第 N 页】` for later citation.
-5. Skip chapters the teacher explicitly excluded — do not waste GPU time on them.
-6. Tell the user the OCR error rate (~3%) and that numbers/punctuation must be checked against the paper book.
-
-**Lecture recordings**: transcribe first (whisper / funasr / provided transcript). The last lecture usually states exam format, scope, exclusions and emphasis — this is Step 0 input, not optional background.
+**Lecture recordings**: reuse the transcript from Step 0. The last lecture usually states exam format, scope, exclusions and emphasis — this is Step 0 input, not optional background.
 
 **After reading, extract and record:**
 - Chapter count, structure, which chapters have/don't have materials
@@ -223,7 +210,7 @@ A paper that works for management will fail for 思政 and for engineering. Set 
 
 | Course type | Typical question types | Answer space | Marking logic | Fatal mistakes |
 |---|---|---|---|---|
-| **Engineering** | 选择、填空、简答、计算、画图、设计、编程 | 计算 8--12 cm；画图半页（给坐标/网格）；代码 20--30 行 | 步骤分：公式→代入→结果→单位；代码看正确性/边界/复杂度 | 只写结果无过程；单位/量纲错；代码只过样例 |
+| **Engineering** | 选择、填空、简答、计算、画图、设计、编程 | 计算 8--12 cm；画图半页（按需给坐标轴）；代码 20--30 行 | 步骤分：公式→代入→结果→单位；代码看正确性/边界/复杂度 | 只写结果无过程；单位/量纲错；代码只过样例 |
 | **Humanities** | 名词解释、简答、材料分析、论述 | 名词 4 cm；简答 8 cm；论述 1.5 页 | 观点 + 论据 + 结构 + 表达；允许多元答案但要论证 | 只罗列不论证；无文本/史料证据；时代错置 |
 | **Ideological (思政)** | 单选、多选、判断、简答、材料分析、论述 | 简答 8--10 cm；材料分析 12--15 cm；论述整页 | **踩点给分**，关键词必须是官方表述；多选按“少选得部分分、错选不得分” | 口语化、自由发挥、引用错、观点偏差；用旧表述 |
 | **Quantitative** | 选择、填空、计算、证明 | 计算 8--10 cm；证明 10--12 cm | 步骤分 + 结果分；有效数字/近似条件 | 跳步；条件写错；结论与假设不符 |
@@ -232,13 +219,13 @@ A paper that works for management will fail for 思政 and for engineering. Set 
 **Type-specific rules:**
 
 - **Engineering**: provide a formula sheet / constants table at the front; require units in answers; leave blank space for graphs (axes only if needed; no grid); state whether calculators are allowed.
-- **Humanities**: the answer file gives "要点 + 可接受的其他观点", not a single model answer; quote primary texts where the course does.
+- **Humanities**: give one reasoned example and accept other defensible interpretations with evidence; quote primary texts where the course does.
 - **Ideological**: every answer must anchor to the textbook/official document wording; add a "表述对照" box (口语说法 → 规范说法); never invent policy quotes; check the latest 会议精神/时政 within 12 months; flag any uncertain quote as "以教材原文为准".
 - **Quantitative**: state assumptions and significance level; answers show the full derivation chain.
 
 ## Step 3: Plan Content with Priority Weighting
 
-**Chapter priority logic** (use the first that applies):
+**Chapter priority for notes and extra practice** (preserve the actual exam weights in mock papers):
 0. User says a chapter is **weak** ("我第 4 章最虚") → weight it heaviest: more questions, more explanation, more comparisons.
 1. User explicitly says "Chapter X is most important" or provides a priority topic list → weight heavily
 2. Instructor's materials mark topics as "重点"/"考点" → weight accordingly
@@ -248,10 +235,10 @@ A paper that works for management will fail for 思政 and for engineering. Set 
 **Apply personalization after Step 0.3:**
 - Time budget: ≤3 days → summary + 1–2 sets; ≥1 week → summary + exercises + 3–5 sets.
 - Target score: pass → key points and basics; high score → add comparisons, edge cases, challenge questions.
-- Answer detail: "points only" / "steps" / "rubric + common mistakes" (default: rubric + key steps).
+- Answer detail: apply Step 0.3 and §3.5.2. Preserve each requested subpart even in a shorter edition.
 - Weak chapters: add one extra worked example and one extra question per weak chapter.
 
-### 3.7 Countdown study plan (exam within 14 days)
+### 3.7 Countdown study plan (when requested or included in the agreed set)
 
 Generate a **day-by-day plan from the real exam date**, not a generic 1/3/7-day template.
 
@@ -282,13 +269,12 @@ Full algorithm, 14/10/7/5/3/2/1-day skeletons, re-planning rules, and anti-patte
 
 Do **not** answer with a generic table. Ask for (or infer) four numbers: exam date, hours/day, target score, and the 2–4 weakest topics. Then generate the plan with the script and compile it. If the exam is tomorrow, skip the multi-day plan and produce the “急救单” only.
 
-**Per-chapter minimums:**
-- Summary: 150+ lines, 5+ subsections, 1+ comparison table/timeline, [CORE]/[KEY]/[NOTE] labels
-- Exercises: 10+ questions (4-5 MC, 2-3 multi, 2-3 fill-blank, 2 short, 1 essay). Answers in `notebox`.
-- Exam: use the format from Step 0 and the type-specific table in §2.1 (the 20+10+10+5 / 100 pts / 120 min shape is a fallback only)
-- Exam answers: separate file, scoring rubrics with explicit point breakdowns per question
+**按章节验收内容**（只检查用户选中的产物）：
 
-**Missing chapters**: reconstruct from other materials. If nothing available, flag in output and use standard textbook knowledge for that topic.
+- 汇总按考点组织。核心概念解释含义、成立条件和容易混淆的相邻概念，用一道小例子示范如何判断或应用。公式说明变量、单位与适用范围。标出重点依据，避免按行数扩写。
+- 章节练习以真实题型为准，完整练习默认每章约 10 道，题量随内容密度调节。覆盖核心考点，给易错点配一道更换条件的变式。答案随题放入 `notebox`，简答按 §3.5.2 展开。
+- 模拟卷按 Step 0 的范围、题型和权重出题。逐题核对题号、小问、分值与独立答案册一致，各大题分值相加等于卷面总分。用作答时间检查题量。
+- 缺章先查同课程其他材料。无法核实的内容列为待补，补充知识单独标注，避免把推测写成教师重点或唯一评分依据。
 
 **Language output**: Match the EXAM language. If English exam → English questions + bilingual explanations. If Chinese exam → all Chinese. Let source materials determine this.
 
@@ -332,7 +318,7 @@ A mock exam without writing space is a question list, not an exam. Every questio
 | 单选 / 判断 | none (options inline) | — |
 | 填空 | 0.8--1.2 cm per blank | `\vspace{1cm}` |
 | 名词解释 | 3 cm | `\vspace{3cm}` |
-| 简答 (10 pts) | 3--4 cm | `\vspace{3.2cm}` |
+| 简答 (10 pts) | 按卷面作答估算，短答 3–4 cm，多问或需论证时按 §2.1 加长 | `\vspace{6cm}` |
 | 计算 | 8--12 cm | `\vspace{10cm}` |
 | 证明 / 推导 | 10--12 cm | `\vspace{11cm}` |
 | 画图 / 设计 | half a page, blank (no grid) | `\vspace{10cm}` |
@@ -345,12 +331,18 @@ Rules:
 - **Never use graph paper / grid / dot grid for answer areas or scratch pages.** Blank space only. If a question explicitly needs coordinate axes, draw axes and labels only, not a full grid.
 - If the paper would overflow, insert `\newpage` before the next big question instead of shrinking the space.
 - End every paper with a blank scratch area: `\newpage\section*{草稿区}\mbox{}` (no grid, no lines).
-- Verify: every big-question sub-question (论述/计算/编程/案例) has a following `\vspace` in the source (the quality checker enforces at least 3 per exam file).
+- Verify: check `\vspace` for each written response against the sample answer. The checker only counts spaces across the file.
 - Exam files must stand alone: no "见教材第 X 页" / "见课件"; every condition, number and case fact is printed in the paper.
 
-### 3.5.2 Big-question templates (six types — not only cases)
+### 3.5.2 Short answers and six big-question templates
 
-A paper's big questions must match the discipline. Pick from these six; a paper may mix two or three. **Do not default to essay/case for a quantitative or engineering course.**
+**简答题默认详解**（章节练习、模拟卷答案、补弱卷及单独答疑）。有简答题时读 `references/exam-blueprint.md` 第 7 节的例题与验收方法。
+
+- **卷面作答**按设问顺序直接回答每一问，用完整句写出结论和必要依据。问原因就讲清中间过程，问比较就按同一维度对照双方，问应用就把题中事实与原理连起来。题目只要求列举时给全所需条目。卷面部分遵守字数与作答时间限制。
+- **采分与讲解**紧跟作答，逐项指出哪句话得分、为何成立。沿用已有评分标准。自拟分配标“建议”，各项加总等于题分，无分值时只列采分点。针对最容易漏掉的一步给出修正。开放题说明其他合理答案成立的条件。
+- 分清范围和详略。“只做这两题”“直接贴答案，不要整套卷”限定交付范围，仍默认详解。明确要求“只写名称”“只给答案，不要解析”才省略相应题目的评分与提醒。单题指令仅作用于该题。要求精简时保留全部设问，优先删去额外讲解。
+
+Treat the rubric percentages below as suggestions when no official breakdown is available. A paper's big questions must match the discipline. Pick from these six; a paper may mix two or three. **Do not default to essay/case for a quantitative or engineering course.**
 
 #### A. Calculation (investment, finance, accounting, engineering, physics)
 
@@ -401,7 +393,7 @@ A paper's big questions must match the discipline. Pick from these six; a paper 
 - `\newpage` before the big-question sections (论述/计算/编程/案例/材料) so each block starts on a fresh page.
 - Case box + "请回答" + first sub-question should fit on one page.
 - Per-paper header: `\fancyhead[R]{Mock Exam A}` (English only).
-- Paper title block: course, "期末模拟试卷 X", time, full marks, closed-book, and the chapter coverage line.
+- Paper title block: course, "期末模拟试卷 X", time, full marks, permitted aids from Step 0, and the chapter coverage line.
 
 ### 3.5.4 Delivery numbering
 
@@ -454,32 +446,17 @@ Marking shifts:
 - 难度靠：概念联动、推理链长度、跨章整合、评价与决策、易错点（阈值、边界、易混概念）。
 - D/E 仍不得超出考试范围；易错 ≠ 超纲 ≠ 缺条件。
 
-## Step 4: Dispatch Agents (up to 12 Parallel)
+## Step 4: Generate the requested files
 
-Always generate ALL files simultaneously as background agents:
-1. `知识点汇总.tex` (or `chapter_summary.tex` for English courses)
-2. `章节练习.tex` (or `chapter_exercises.tex`)
-3. `模拟卷A.tex` — Exam A (1st chunk of chapters)
-4. `模拟卷A_答案.tex` — Exam A solutions
-5. `模拟卷B.tex` — Exam B (2nd chunk)
-6. `模拟卷B_答案.tex` — Exam B solutions
-7. `模拟卷C.tex` — Exam C (3rd chunk + cross-chapter synthesis)
-8. `模拟卷C_答案.tex` — Exam C solutions
-9. `模拟卷D.tex` — 提高卷 (same scope, higher difficulty per §3.6)
-10. `模拟卷D_答案.tex`
-11. `模拟卷E.tex` — 挑战卷 (highest difficulty per §3.6)
-12. `模拟卷E_答案.tex`
+Reuse the Step 0 brief and chapter notes across outputs. For each paper, settle the question IDs, wording, subparts, points and source passages first. Generate the separate answer file from that exact paper. If a stem changes, recheck its answer, scoring and writing space.
 
-D/E are part of the default 5-set output; drop them (N = 3) when the user is time-constrained or asks for fewer. For ≤3 chapters: use 2 exams (6 files: summary + exercises + 2 papers + 2 answers). Each exam covers DIFFERENT chapter groups to maximize topic coverage with zero overlap.
+For the full set, batch summary + exercises + A/B, then C/D, then E + requested extras. Independent paper/answer pairs can run in parallel when available. Keep one writer per output. Track checked files in `progress.md` for five sets, resuming only when their inputs still match.
 
-If the host agent has no parallel sub-agents, generate the files sequentially in the same order — the parallel step is an optimization, not a requirement.
-
-**Batching and resume (for 5 sets):** generate in 3 batches — (summary + exercises + A + B), (C + D), (E + 速查卡 + 计划). Keep a `progress.md` with `[x]`/`[ ]` per file; on restart, skip files that exist and are non-empty, and never silently overwrite a good file.
-
-**Answer files are not just answer keys.** Every `模拟卷*_答案.tex` must contain:
-- a detailed explanation for **every** multiple-choice question: correct option + why the other three are wrong;
+Unless the user requests a shorter answer format, include the following in each `模拟卷*_答案.tex` for the applicable question types.
+- a detailed explanation for **every** multiple-choice question: explain each correct and incorrect option;
 - a standard answer **figure** for every drawing question (reuse the summary's TikZ macro or draw a new one);
 - step-by-step calculation, rubric, and common-error notes.
+- short answers following §3.5.2 and `references/exam-blueprint.md` §7.
 
 **Exam files must not contain grids.** Drawing questions and the scratch area use blank space only.
 
@@ -487,6 +464,7 @@ If the host agent has no parallel sub-agents, generate the files sequentially in
 ## AGENT PROMPT TEMPLATE
 
 Write LaTeX file at [ABSOLUTE PATH].
+For solutions, read [FINAL QUESTION FILE] and the relevant sources. Respect [ANSWER DETAIL AND LENGTH]. For short answers, apply §3.5.2 and references/exam-blueprint.md §7.
 
 Course: [NAME], [INSTITUTION], [INSTRUCTOR]
 Textbook: [TITLE, EDITION]
@@ -514,7 +492,7 @@ Ch N: [TITLE] — MUST cover:
 [... repeat for all chapters ...]
 
 ### Mandatory Rules:
-1-17 [paste the 17 rules from the "Mandatory Rules" section]
+Include the applicable rules below and the confirmed Step 0 brief. Do not repeat intake.
 
 ### Post-write checklist (run yourself):
 - [ ] `grep -c '\\begin{enumerate}' file.tex` == `grep -c '\\end{enumerate}' file.tex` ?
@@ -522,31 +500,36 @@ Ch N: [TITLE] — MUST cover:
 - [ ] `grep -P '[\\x{1F300}-\\x{1F9FF}]' file.tex` returns empty?
 - [ ] All tcolorbox titles are English or short Chinese, with no `[` and no ASCII comma inside?
 - [ ] (summary) figure inventory complete, each figure referenced in the text?
-- [ ] (exam files) every big-question sub-question (论述/计算/编程/案例) followed by `\vspace`?
+- [ ] (exam files) every written response (简答/论述/计算/编程/案例) followed by `\vspace`?
 - [ ] (exam files) no `grid`, `drawgrid`, or graph paper anywhere; scratch page is blank?
-- [ ] (answer files) every MC question has a detailed explanation of all four options?
+- [ ] (answer files) every MC question has a detailed explanation of all options?
+- [ ] (exercises and solutions) can the short answer alone earn every listed point and satisfy each subpart?
 - [ ] (answer files) every drawing question has a standard answer figure?
 - [ ] Big questions match the discipline (calculation / proof / diagram / programming / case / material)?
 - [ ] No 参考答案/评分标准 in exam files?
 - [ ] Format matches Step 0 (not the 20+10+10+5 fallback)?
 
-Target: [N] lines. Write file now.
+Check the assigned topics and question IDs against the brief before delivery.
 ```
 
 **The per-chapter content list is the most important part.** Don't write "summarize Ch1" — enumerate every specific concept, formula, event, and term that must appear. The quality of this list determines the quality of the output.
 
 ## Step 5: Quality Check (BEFORE compiling)
 
+Run checks on the current deliverables from their source directory, using the actual path to this skill's `references/` scripts. For partial updates check changed files and their dependent outputs. Include all papers when comparing stems.
+
 ```bash
-python references/quality_check.py *.tex
+python "<skill_dir>/references/quality_check.py" "*.tex"
 ```
 
 If any check FAILS → fix with Edit, re-run check, THEN compile. The checker validates: enumerate balance, required packages (skipped when a `\input` preamble is used), nested `[` and ASCII commas in tcolorbox titles, table floats inside tcolorbox, Chinese in headers, emoji, answer space in exam files, and answers leaked into exam files.
 
 ## Step 5.5: Verify answers (before delivery)
 
-Never claim an answer is correct without checking it.
+Check the final paper against the answer file, including option order, question numbers, units and points. After editing a question, recheck its solution and any totals that depend on it.
 
+- **选择与判断**：先独立作答再对照答案，检查单选是否仅有一个正确项、多选是否漏选。解释干扰项具体错在哪里。判断题若为错，给出改正后的说法。
+- **简答**：遮住解析，逐问对照题干与课程依据，检查卷面作答能否独立拿到每个采分点。核对分值合计，补上只出现在解析里的必要推理。资料不足时标明具体待核实处，勿编引用或官方评分。
 - **Calculation**: recompute with Python/sympy; record `已验算 YYYY-MM-DD` in the answer file.
 - **Programming**: run the sample and at least one edge case; record `已跑样例`.
 - **Proof / essay**: check the logic chain and citations; mark `待人工复核` if you cannot verify.
@@ -557,36 +540,31 @@ Never claim an answer is correct without checking it.
 Run:
 
 ```bash
-python references/exam_lint.py 模拟卷*.tex
+python "<skill_dir>/references/exam_lint.py" "*模拟卷*.tex"
 ```
 
 It checks:
-- duplicate stems across papers (similarity > 0.85)
+- duplicate stems across papers (normalized length ≥20, similarity ≥0.85). Manually check shorter stems and paraphrases
 - item count per paper
 - difficulty tags `% D:easy|medium|hard` and their distribution (target 40/40/20, ±10)
 
-Tag convention: put `% D:easy` (or `medium` / `hard`) on the line before each `\item` in exam files.
+Tag convention: put `% D:easy` (or `medium` / `hard`) on the line before each top-level question `\item` in exam files. Nested options do not need tags.
 
 ## Step 6: Compile and Verify
 
-```bash
-# compile every .tex in the working dir (handles Chinese filenames + \input{preamble})
-for f in *.tex; do
-  base="${f%.tex}"
-  xelatex -interaction=nonstopmode -halt-on-error "$f" >/dev/null 2>&1
-  xelatex -interaction=nonstopmode -halt-on-error "$f" >/dev/null 2>&1
-  if [ $? -ne 0 ]; then echo "FAILED: $f"; fi
-done
-# Verify: no LaTeX errors
-grep -l '^!' *.log || echo "no errors"
-# Check pages
-for p in *.pdf; do echo "$p: $(pdfinfo "$p" | awk '/Pages/{print $2}')"; done
+Compile only the requested standalone documents from the source directory. Pass the selected filenames explicitly (replace the examples). If the preamble changes, rebuild all dependent documents. A shared `preamble.tex` is an input.
+
+```powershell
+foreach ($file in '03_模拟卷A.tex', '04_模拟卷A_答案.tex') {
+    foreach ($pass in 1, 2) {
+        xelatex -interaction=nonstopmode -halt-on-error $file
+        if ($LASTEXITCODE -ne 0) { throw "XeLaTeX failed for $file" }
+    }
+    pdfinfo ([System.IO.Path]::ChangeExtension($file, 'pdf')) | Select-String '^Pages:'
+}
 ```
 
-Notes:
-- If the project uses `\input{preamble.tex}`, keep all files in one directory and compile from there.
-- Compile twice for TOC and cross-references; long documents (30+ pages) may need a third pass.
-- Do not delete `.log` before running `grep '^!'`.
+Check the final log for errors, missing glyphs, unresolved references and overflowing boxes. Recompile if the log requests another pass. Open the PDF at long answers, page breaks and question transitions to check clipping, separated prompts and actual writing space. Retain logs until verification succeeds.
 
 ## Step 7: Error Recovery
 
@@ -792,7 +770,7 @@ Structure:
 - **Part A 知识点补丁**：每个红点 1 页（定义 / 公式 / 易错点 / 1 道例题）。
 - **Part B 变式题**：每个红点 2 道（基础 + 变式，换数字 / 情境 / 问法，**不重复原题**）。
 - **Part C 综合题**：1–2 道跨知识点。
-- **答案**：步骤 + 该步对应的错因提醒。
+- **答案**：步骤 + 该步对应的错因提醒。简答按 §3.5.2 给完整作答，并示范怎样补上原答漏掉的一步。
 
 Rules:
 - 不抄原题；变式必须换情境或问法。
@@ -818,7 +796,7 @@ Maintain `错题本.md` in the course folder:
 - `错题本.pdf`（累积）
 - 可选：`知识点补丁.pdf`、`考前速查卡.pdf`
 
-## 17 Mandatory Rules (in EVERY agent prompt)
+## 17 Mandatory Rules (apply to the relevant outputs)
 
 ```
 1. Document class follows the chosen preset: default `ctexart` 12pt; 省墨讲义 uses `ctexbook` with `zihao=5`. Always `fontset=fandol` so it compiles without fontconfig.
@@ -830,14 +808,14 @@ Maintain `错题本.md` in the course folder:
 7. tcolorbox titles: English or SHORT Chinese. NEVER put `[` or an ASCII comma inside the optional title
 8. \uline{} → MUST have \usepackage[normalem]{ulem} in preamble
 9. \begin{enumerate} count MUST equal \end{enumerate} count — COUNT THEM after writing
-10. Exam files: leave \vspace after every big question (论述 9--12 cm; 计算 8--12 cm; 编程 20--30 行; 画图 10--12 cm blank; 案例每小问 3--4 cm); never put 参考答案 inside exam files
+10. Exam files: leave \vspace after every written response (简答按作答长度; 论述 9--12 cm; 计算 8--12 cm; 编程 20--30 行; 画图 10--12 cm blank; 案例每小问 3--4 cm); never put 参考答案 inside exam files
 11. Big questions must match the discipline: calculation / proof / diagram / programming / case / material analysis — never all essays
 12. Verify calculation and programming answers before delivery (sympy / sample run); mark 已验算 or 待人工复核 in the answer file
-13. Ask PDF vs DOCX before generating; DOCX is best-effort from a Markdown mirror (never convert PDF→DOCX)
+13. Use the format settled in Step 0; DOCX is best-effort from a Markdown mirror (never convert PDF→DOCX)
 14. For 5 sets, generate in batches (A–B, C–D, E + artifacts) and keep progress.md for resume
 15. 知识点汇总 MUST include the necessary diagrams by default: 6--10 for 5--9 chapters, 10--15 for 10+ chapters; plan a figure inventory, use TikZ, caption every figure, and never wait for the user to ask
 16. NEVER use grid / graph paper / dot grid in exam answer areas or scratch pages. Drawing questions and 草稿区 are blank space only; if axes are truly required, draw axes and labels, not a full grid
-17. Answer files MUST include: (a) a detailed explanation for every multiple-choice option (correct + why the other three are wrong); (b) a standard answer figure for every drawing question; (c) step-by-step calculation and rubric
+17. Answer files MUST include: (a) a detailed explanation for every multiple-choice option (why each option is right or wrong); (b) a standard answer figure for every drawing question; (c) step-by-step calculation and rubric. For short answers in exercises and solutions, follow §3.5.2 and references/exam-blueprint.md §7 (完整作答 + 逐点给分依据 + 易错修正，按用户详略要求调整)
 ```
 
 ## Common Errors (quick reference)
@@ -874,7 +852,7 @@ Maintain `错题本.md` in the course folder:
 | Using the humanities template for 思政 | Use the IDEOLOGICAL template: official wording + 踩点给分 (§2.1, course-types.md) |
 | 思政 answers written in colloquial wording | Add a 表述对照表 (口语 → 规范) |
 | Engineering paper without formula sheet / blank graph space | Add them per course-types.md §2 |
-| Humanities answer file with one "model answer" | Give 要点 + acceptable alternative views |
+| Humanities answer presented as the only possible view | Give a supported example and acceptable alternatives |
 | Generating 4 PDFs for a 3-exam course | 2 base + 2 per exam = 8 files |
 | Generic 20+10+10+5 format for every course | Extract real format in Step 0 first |
 
@@ -884,10 +862,10 @@ Maintain `错题本.md` in the course folder:
 All output: Chinese explanations + English technical terms. Exam questions in English. Answers bilingual.
 
 **User-provided priority list:**
-When user gives topic list (e.g., "Topic A, Topic B, Topic C are most important"), restructure chapter weighting — priority topics get 2× the content depth, non-priority topics get minimal treatment (formula only).
+Deepen the specified topics with comparisons and worked examples. Keep the definitions and application conditions for the other examinable topics.
 
 **Massive courses (10+ chapters, 1000+ pages):**
-Read syllabus/Ch0 first. Read Ch1-2 fully to understand course style. For remaining chapters, read first 15 pages + last 5 pages (summary/sample questions). Time-box reading to ~20% of agent generation time.
+Use the Step 1 chapter index to locate all assessed sections, including worked examples and exceptions in the middle of long chapters. Record any gaps in coverage.
 
 **Missing/inaccessible materials:**
 - User-provided cheat sheets / topic lists → use as primary content outline

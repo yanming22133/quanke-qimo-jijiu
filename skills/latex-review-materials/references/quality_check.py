@@ -4,20 +4,21 @@ Usage: python quality_check.py *.tex
 Checks: enumerate balance, required packages, tcolorbox title safety.
 """
 
+import glob
 import sys
 import re
 import os
 
-EXIT_CODE = 0
 
 def check_file(filepath):
-    global EXIT_CODE
+    passed = True
     print(f"\n{'='*60}")
     print(f"Checking: {filepath}")
     print(f"{'='*60}")
 
     with open(filepath, 'r', encoding='utf-8') as f:
         content = f.read()
+    content = re.sub(r'(?<!\\)%[^\n]*', '', content)
     lines = content.split('\n')
 
     # 1. Enumerate balance
@@ -35,7 +36,7 @@ def check_file(filepath):
                 if depth < 0:
                     print(f"    First extra \\end{{enumerate}} at line {i}")
                     break
-        EXIT_CODE = 1
+        passed = False
     else:
         print(f"  PASS: enumerate balanced ({begins} pairs)")
 
@@ -46,7 +47,7 @@ def check_file(filepath):
         print(f"  FAIL: Found {len(matches)} tcolorbox titles with nested [ ]:")
         for m in matches[:3]:
             print(f"    {m[:80]}...")
-        EXIT_CODE = 1
+        passed = False
     else:
         print(f"  PASS: No nested [ ] in tcolorbox titles")
 
@@ -72,21 +73,21 @@ def check_file(filepath):
                 print(f"  PASS: {pkg} package found")
             else:
                 print(f"  FAIL: {pkg} package MISSING")
-                EXIT_CODE = 1
+                passed = False
     # 3b. tcolorbox titles must not contain an ASCII comma (pgfkeys splits keys on it)
     title_comma = re.findall(r'\\begin\{(?:key|def|warn|formula|info|note|teal)box\}\[[^\]]*,[^\]]*\]', content)
     if title_comma:
         print(f"  FAIL: {len(title_comma)} tcolorbox title(s) contain an ASCII comma — remove it or wrap the title in braces:")
         for m in title_comma[:3]:
             print(f"    {m[:90]}")
-        EXIT_CODE = 1
+        passed = False
     else:
         print("  PASS: No ASCII comma inside tcolorbox titles")
 
     # 4. No table environment inside tcolorbox
-    if re.search(r'\\begin\{tcolorbox\}.*\\begin\{table\}', content, re.DOTALL):
+    if re.search(r'\\begin\{tcolorbox\}(?:(?!\\end\{tcolorbox\}).)*\\begin\{table\}', content, re.DOTALL):
         print(f"  FAIL: Found \\begin{{table}} inside tcolorbox")
-        EXIT_CODE = 1
+        passed = False
     else:
         print(f"  PASS: No table float inside tcolorbox")
 
@@ -106,7 +107,7 @@ def check_file(filepath):
             emoji_lines.append(i)
     if emoji_lines:
         print(f"  FAIL: Emoji found at lines: {emoji_lines[:10]}")
-        EXIT_CODE = 1
+        passed = False
     else:
         print(f"  PASS: No emoji detected")
 
@@ -126,28 +127,28 @@ def check_file(filepath):
     fname = os.path.basename(filepath)
     lower = fname.lower()
     is_answer = ("答案" in fname) or ("answer" in lower) or ("_ans" in lower)
-    is_exam = (("模拟卷" in fname) or lower.startswith("exam") or ("mock_exam" in lower)) and not is_answer
+    is_exam = (("模拟卷" in fname) or ("补弱卷" in fname) or re.match(r"^exam(?!ple)", lower) or ("mock_exam" in lower)) and not is_answer
     if is_exam:
         vspaces = len(re.findall(r'\\vspace\*?\{', content))
         if vspaces == 0:
             print("  FAIL: exam has no \\vspace — add writing space after each big question (Step 3.5.1)")
-            EXIT_CODE = 1
+            passed = False
         elif vspaces < 3:
             print(f"  WARN: only {vspaces} \\vspace — check that every big question has writing space")
         else:
             print(f"  PASS: answer space present ({vspaces} \\vspace)")
         if re.search(r'\\drawgrid|\\grid\b', content):
             print("  FAIL: exam contains grid/graph paper — use blank space only (Step 3.5.1)")
-            EXIT_CODE = 1
+            passed = False
         else:
             print("  PASS: no grid/graph paper in exam")
-        if "参考答案" in content or "评分标准" in content:
-            print("  FAIL: exam file contains '参考答案/评分标准' — move answers to the answer file")
-            EXIT_CODE = 1
+        if re.search(r"参考答案|评分标准|建议采分点|(?:^|[{\[])卷面作答(?:[}\]：:]|$)", content, re.M):
+            print("  FAIL: exam contains solution or scoring text — move answers to the answer file")
+            passed = False
         else:
             print("  PASS: no answers leaked into the paper")
 
-    return EXIT_CODE == 0
+    return passed
 
 
 def main():
@@ -156,9 +157,14 @@ def main():
         sys.exit(1)
 
     all_pass = True
-    for filepath in sys.argv[1:]:
-        if not check_file(filepath):
+    for arg in sys.argv[1:]:
+        matches = [arg] if os.path.isfile(arg) else sorted(glob.glob(arg))
+        if not matches:
+            print(f"No files match: {arg}")
             all_pass = False
+        for filepath in matches:
+            if not check_file(filepath):
+                all_pass = False
 
     print(f"\n{'='*60}")
     if all_pass:
